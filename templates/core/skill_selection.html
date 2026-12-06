@@ -28,6 +28,14 @@
                 </form>
             </header>
 
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="error-message">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
             <section class="skill-content">
                 <div class="welcome-section">
                     <h2>

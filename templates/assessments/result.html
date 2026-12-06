@@ -1,0 +1,73 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assessment Result | SkillBridge</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+
+    <div class="result-page">
+
+        <header class="page-header">
+            <div class="brand">SKILLBRIDGE</div>
+        </header>
+
+        <main class="result-content">
+
+            <section class="result-card">
+
+                <div class="result-icon">✓</div>
+
+                <h1>Assessment Completed!</h1>
+
+                <p class="result-subtitle">
+                    Your {{ attempt.domain.domain_name }} assessment has been submitted successfully.
+                </p>
+
+                <div class="score-section">
+                    <p>Your Score</p>
+
+                    <h2>{{ attempt.score_percentage }}%</h2>
+                </div>
+
+                <div class="result-stats">
+
+                    <div class="result-stat">
+                        <h3>{{ attempt.total_questions }}</h3>
+                        <p>Total Questions</p>
+                    </div>
+
+                    <div class="result-stat correct-stat">
+                        <h3>{{ attempt.correct_answers }}</h3>
+                        <p>Correct Answers</p>
+                    </div>
+
+                    <div class="result-stat wrong-stat">
+                        <h3>{{ attempt.wrong_answers }}</h3>
+                        <p>Wrong Answers</p>
+                    </div>
+
+                </div>
+
+                <a href="{% url 'skill_selection' %}" class="result-button">
+                    Back to Skill Selection
+                </a>
+
+            </section>
+
+        </main>
+
+        <footer class="page-footer">
+            SKILLBRIDGE | Personalized Career Skill Assessment
+        </footer>
+
+    </div>
+
+</body>
+</html>

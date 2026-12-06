@@ -1,0 +1,195 @@
+
+/* ------------------------------
+   General Page Styling
+------------------------------ */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f5f3fc;
+    color: #25213a;
+    min-height: 100vh;
+}
+
+
+/* ------------------------------
+   Login Page Layout
+------------------------------ */
+
+.login-container {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 430px;
+    background-color: #ffffff;
+    padding: 40px;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+
+/* ------------------------------
+   Brand Section
+------------------------------ */
+
+.brand {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.brand h1 {
+    color: #6236d0;
+    font-size: 27px;
+    letter-spacing: 1.5px;
+}
+
+.brand p {
+    color: #777387;
+    font-size: 13px;
+    margin-top: 7px;
+}
+
+
+/* ------------------------------
+   Login Heading
+------------------------------ */
+
+.login-heading {
+    margin-bottom: 25px;
+}
+
+.login-heading h2 {
+    font-size: 24px;
+    margin-bottom: 8px;
+}
+
+.login-heading p {
+    color: #777387;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+
+/* ------------------------------
+   Form Styling
+------------------------------ */
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d9d5e5;
+    border-radius: 6px;
+    font-size: 14px;
+    outline: none;
+}
+
+.form-group input:focus {
+    border-color: #6236d0;
+    box-shadow: 0 0 0 2px rgba(98, 54, 208, 0.12);
+}
+
+
+/* ------------------------------
+   Login Button
+------------------------------ */
+
+.login-button {
+    width: 100%;
+    padding: 13px;
+    background-color: #6236d0;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 5px;
+}
+
+.login-button:hover {
+    background-color: #5029b3;
+}
+
+
+/* ------------------------------
+   Error Message
+------------------------------ */
+
+.error-message {
+    background-color: #fee8ee;
+    color: #b42345;
+    padding: 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+
+/* ------------------------------
+   Footer
+------------------------------ */
+
+.login-footer {
+    text-align: center;
+    color: #9994a7;
+    font-size: 12px;
+    margin-top: 25px;
+}
+
+
+/* ------------------------------
+   Temporary Page Message
+------------------------------ */
+
+.placeholder-message {
+    background-color: #f5f3fc;
+    padding: 15px;
+    border-radius: 6px;
+    color: #625c72;
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 20px;
+}
+
+
+/* ------------------------------
+   Responsive Design
+------------------------------ */
+
+@media (max-width: 480px) {
+
+    .login-card {
+        padding: 28px 22px;
+    }
+
+    .brand h1 {
+        font-size: 23px;
+    }
+
+    .login-heading h2 {
+        font-size: 21px;
+    }
+
+}

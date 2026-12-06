@@ -3,46 +3,105 @@
 <!DOCTYPE html>
 <html lang="en">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Select Skill | SkillBridge</title>
+        <title>Select Skill | SkillBridge</title>
 
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
-</head>
+        <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    </head>
 
-<body>
+    <body>
+        <main class="skill-page">
+            <header class="page-header">
+                <div class="brand">
+                    <h1>SKILLBRIDGE</h1>
+                    <p>Personalized Career Skill Assessment</p>
+                </div>
 
-    <main class="login-container">
+                <form method="POST" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-button">
+                        Logout
+                    </button>
+                </form>
+            </header>
 
-        <section class="login-card">
+            <section class="skill-content">
+                <div class="welcome-section">
+                    <h2>
+                        Welcome, {{ request.user.first_name|default:request.user.username }}!
+                    </h2>
 
-            <div class="brand">
-                <h1>SKILLBRIDGE</h1>
-                <p>Personalized Career Skill Assessment</p>
-            </div>
+                    <p>
+                        Select a skill to begin your assessment.
+                    </p>
+                </div>
 
-            <div class="login-heading">
-                <h2>Welcome, {{ request.user.first_name|default:request.user.username }}!</h2>
-                <p>You have successfully logged in.</p>
-            </div>
+                <form method="POST" action="{% url 'start_test' %}" id="skill-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="domain_id" id="selected-domain">
+                    <div class="skill-grid">
+                        {% for domain in domains %}
+                            <button type="button" class="skill-card" data-domain-id="{{ domain.domain_id }}">
+                                <span class="skill-number"> 0{{ forloop.counter }} </span>
+                                <h3> {{ domain.domain_name }} </h3>
+                                <p> {{ domain.description }} </p>
+                                <span class="selection-text"> Select this skill </span>
+                            </button>
+                        {% empty %}
+                            <p class="empty-message">
+                                No skills are currently available.
+                                Please contact the administrator.
+                            </p>
+                        {% endfor %}
+                    </div>
 
-            <p class="placeholder-message">
-                Your skill selection page will be available here.
-            </p>
+                    <div class="start-section">
+                        <p id="selection-message"> Please select a skill to continue. </p>
+                        <button type="submit" class="start-button" id="start-button" disabled>
+                            Start Test
+                        </button>
+                    </div>
+                </form>
+            </section>
 
-            <form method="POST" action="{% url 'logout' %}">
-                {% csrf_token %}
-                <button type="submit" class="login-button">
-                    Logout
-                </button>
-            </form>
+            <footer class="page-footer">
+                SkillBridge | MCA Project
+            </footer>
+        </main>
+        <script>
+            const skillCards = document.querySelectorAll('.skill-card');
+            const selectedDomain = document.getElementById('selected-domain');
+            const startButton = document.getElementById('start-button');
+            const selectionMessage = document.getElementById('selection-message');
 
-        </section>
+            skillCards.forEach(card => {
+                card.addEventListener('click', function () {
 
-    </main>
+                    // Remove the selected style from all cards
+                    skillCards.forEach(item => {
+                        item.classList.remove('selected');
+                    });
 
-</body>
+                    // Highlight the selected card
+                    this.classList.add('selected');
+
+                    // Store the selected domain ID
+                    selectedDomain.value = this.dataset.domainId;
+
+                    // Enable the Start Test button
+                    startButton.disabled = false;
+
+                    // Update the message
+                    selectionMessage.textContent =
+                        'Your skill has been selected. You can now start the test.';
+
+                });
+
+            });
+        </script>
+    </body>
 
 </html>

@@ -1,0 +1,52 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ domain.domain_name }} Assessment | SkillBridge</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+
+    <main class="login-container">
+
+        <section class="login-card">
+
+            <div class="brand">
+                <h1>SKILLBRIDGE</h1>
+                <p>Personalized Career Skill Assessment</p>
+            </div>
+
+            <div class="login-heading">
+
+                <h2>{{ domain.domain_name }} Assessment</h2>
+
+                <p>
+                    You have successfully selected
+                    {{ domain.domain_name }}.
+                </p>
+
+            </div>
+
+            <p class="placeholder-message">
+                Your assessment will appear here.
+                The test will contain 10 randomly selected MCQs.
+            </p>
+
+            <a href="{% url 'skill_selection' %}" class="back-link">
+                Back to Skill Selection
+            </a>
+
+        </section>
+
+    </main>
+
+</body>
+
+</html>

@@ -1,0 +1,298 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ attempt.domain.domain_name }} Assessment | SkillBridge</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+
+    <div class="test-page">
+
+        <header class="page-header">
+            <div class="brand">SKILLBRIDGE</div>
+
+            <div class="test-info">
+                {{ attempt.domain.domain_name }} Assessment
+            </div>
+        </header>
+
+        <main class="test-content">
+
+            <section class="test-heading">
+                <h1>{{ attempt.domain.domain_name }} Skill Assessment</h1>
+                <p>Answer all questions to complete your assessment.</p>
+            </section>
+
+            <div class="test-progress">
+
+                <div class="progress-details">
+                    <span id="question-counter">
+                        Question 1 of {{ responses|length }}
+                    </span>
+
+                    <span id="progress-percentage">10% Completed</span>
+                </div>
+
+                <div class="progress-track">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+
+            </div>
+
+            {% if error_message %}
+                <div class="error-message test-error">
+                    {{ error_message }}
+                </div>
+            {% endif %}
+
+            <form method="POST"
+                  action="{% url 'submit_test' attempt.attempt_id %}"
+                  id="assessment-form">
+
+                {% csrf_token %}
+
+                {% for response in responses %}
+
+                    <section class="question-card test-question"
+                             data-question="{{ forloop.counter0 }}">
+
+                        <div class="question-number">
+                            Question {{ forloop.counter }}
+                        </div>
+
+                        <h3>{{ response.question_text_snapshot }}</h3>
+
+                        <div class="options-list">
+
+                            <label class="option">
+                                <input
+                                    type="radio"
+                                    name="response_{{ response.response_id }}"
+                                    value="A"
+                                    {% if response.display_selected == 'A' %}checked{% endif %}
+                                >
+                                <span>A. {{ response.option_a_snapshot }}</span>
+                            </label>
+
+                            <label class="option">
+                                <input
+                                    type="radio"
+                                    name="response_{{ response.response_id }}"
+                                    value="B"
+                                    {% if response.display_selected == 'B' %}checked{% endif %}
+                                >
+                                <span>B. {{ response.option_b_snapshot }}</span>
+                            </label>
+
+                            <label class="option">
+                                <input
+                                    type="radio"
+                                    name="response_{{ response.response_id }}"
+                                    value="C"
+                                    {% if response.display_selected == 'C' %}checked{% endif %}
+                                >
+                                <span>C. {{ response.option_c_snapshot }}</span>
+                            </label>
+
+                            <label class="option">
+                                <input
+                                    type="radio"
+                                    name="response_{{ response.response_id }}"
+                                    value="D"
+                                    {% if response.display_selected == 'D' %}checked{% endif %}
+                                >
+                                <span>D. {{ response.option_d_snapshot }}</span>
+                            </label>
+
+                        </div>
+
+                    </section>
+
+                {% endfor %}
+
+                <div id="navigation-error" class="navigation-error">
+                    Please select an answer before moving to the next question.
+                </div>
+
+                <div class="question-navigation">
+
+                    <button type="button"
+                            id="previous-button"
+                            class="previous-button"
+                            disabled>
+                        ← Previous
+                    </button>
+
+                    <button type="button"
+                            id="next-button"
+                            class="next-button">
+                        Next →
+                    </button>
+
+                    <button type="submit"
+                            id="submit-button"
+                            class="submit-test-button"
+                            style="display: none;">
+                        Submit Test
+                    </button>
+
+                </div>
+
+            </form>
+
+        </main>
+
+        <footer class="page-footer">
+            SKILLBRIDGE | Personalized Career Skill Assessment
+        </footer>
+
+    </div>
+
+
+    <script>
+
+        const questions = document.querySelectorAll('.test-question');
+
+        const previousButton = document.getElementById('previous-button');
+        const nextButton = document.getElementById('next-button');
+        const submitButton = document.getElementById('submit-button');
+
+        const questionCounter = document.getElementById('question-counter');
+        const progressPercentage = document.getElementById('progress-percentage');
+        const progressFill = document.getElementById('progress-fill');
+
+        const navigationError = document.getElementById('navigation-error');
+
+        const totalQuestions = questions.length;
+
+        let currentQuestion = 0;
+
+
+        // Check whether the current question has an answer.
+        function isCurrentQuestionAnswered() {
+
+            const selectedOption = questions[currentQuestion].querySelector(
+                'input[type="radio"]:checked'
+            );
+
+            return selectedOption !== null;
+        }
+
+
+        // Display one question and update navigation.
+        function showQuestion(index) {
+
+            questions.forEach((question, questionIndex) => {
+
+                if (questionIndex === index) {
+                    question.style.display = 'block';
+                } else {
+                    question.style.display = 'none';
+                }
+
+            });
+
+            currentQuestion = index;
+
+            questionCounter.textContent =
+                `Question ${index + 1} of ${totalQuestions}`;
+
+            const percentage = Math.round(
+                ((index + 1) / totalQuestions) * 100
+            );
+
+            progressPercentage.textContent =
+                `${percentage}% Completed`;
+
+            progressFill.style.width = `${percentage}%`;
+
+            previousButton.disabled = index === 0;
+
+            // Show Next for questions 1-9.
+            // Show Submit Test on the final question.
+            if (index === totalQuestions - 1) {
+
+                nextButton.style.display = 'none';
+                submitButton.style.display = 'inline-block';
+
+            } else {
+
+                nextButton.style.display = 'inline-block';
+                submitButton.style.display = 'none';
+
+            }
+
+            navigationError.style.display = 'none';
+
+        }
+
+
+        // Move to the next question only after answering the current one.
+        nextButton.addEventListener('click', function() {
+
+            if (!isCurrentQuestionAnswered()) {
+
+                navigationError.style.display = 'block';
+                return;
+
+            }
+
+            showQuestion(currentQuestion + 1);
+
+        });
+
+
+        // Return to the previous question.
+        previousButton.addEventListener('click', function() {
+
+            if (currentQuestion > 0) {
+
+                showQuestion(currentQuestion - 1);
+
+            }
+
+        });
+
+
+        // Ensure every question is answered before final submission.
+        document.getElementById('assessment-form').addEventListener(
+            'submit',
+            function(event) {
+
+                for (let i = 0; i < totalQuestions; i++) {
+
+                    const selectedOption = questions[i].querySelector(
+                        'input[type="radio"]:checked'
+                    );
+
+                    if (!selectedOption) {
+
+                        event.preventDefault();
+
+                        showQuestion(i);
+
+                        navigationError.style.display = 'block';
+
+                        return;
+
+                    }
+
+                }
+
+            }
+        );
+
+
+        // Show the first question when the test opens.
+        showQuestion(0);
+
+    </script>
+
+</body>
+</html>

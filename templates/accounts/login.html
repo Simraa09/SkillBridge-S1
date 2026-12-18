@@ -1,0 +1,61 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Login | SkillBridge</title>
+        <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    </head>
+    <body>
+        <main class="login-container">
+            <section class="login-card">
+                <div class="brand">
+                    <h1>SKILLBRIDGE</h1>
+                    <p>Personalized Career Skill Assessment</p>
+                </div>
+
+                <div class="login-heading">
+                    <h2>Welcome Back!</h2>
+                    <p>Login to continue your skill assessment.</p>
+                </div>
+
+                {% if form.errors %}
+                    <div class="error-message">
+                        Invalid username or password. Please try again.
+                    </div>
+                {% endif %}
+
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label for="id_username">Username</label>
+                        <input type="text" name="username" id="id_username" placeholder="Enter your username"
+                            value="{{ form.username.value|default:'' }}" required autofocus >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="id_password">Password</label>
+                        <input type="password"name="password"id="id_password" placeholder="Enter your password" required >
+                    </div>
+
+                    {% if next %}
+                        <input type="hidden" name="next" value="{{ next }}">
+                    {% endif %}
+
+                    <button type="submit" class="login-button">
+                        Login
+                    </button>
+                </form>
+
+                <p class="login-footer">
+                    SkillBridge | MCA Project
+                </p>
+            </section>
+        </main>
+    </body>
+
+</html>

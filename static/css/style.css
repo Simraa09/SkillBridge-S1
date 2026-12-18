@@ -1037,3 +1037,248 @@ a:focus-visible {
         font-size: 22px;
     }
 }
+
+
+
+/* =====================================
+   CHUNK 3 - SKILL SELECTION PAGE
+===================================== */
+
+/* Main Page */
+
+.skill-page {
+    background-color: #f6f7fb;
+}
+
+/* Page Header */
+
+.page-header {
+    background-color: #ffffff;
+    padding: 20px 7%;
+    border-bottom: 1px solid #e2e6ef;
+    box-shadow: 0 2px 8px rgba(36, 50, 75, 0.03);
+}
+
+.page-header .brand h1 {
+    font-size: 25px;
+    color: #5145a8;
+}
+
+.page-header .brand p {
+    color: #718096;
+}
+
+/* Logout Button */
+
+.logout-button {
+    padding: 10px 20px;
+    background-color: #ffffff;
+    color: #5145a8;
+    border: 1px solid #5145a8;
+    border-radius: 7px;
+    font-weight: 600;
+}
+
+.logout-button:hover {
+    background-color: #5145a8;
+    color: #ffffff;
+}
+
+/* Main Content */
+
+.skill-content {
+    max-width: 1050px;
+    padding: 65px 25px;
+}
+
+/* Welcome Section */
+
+.welcome-section {
+    margin-bottom: 45px;
+}
+
+.welcome-section h2 {
+    color: #24324b;
+    font-size: 30px;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.welcome-section p {
+    color: #718096;
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+/* Skill Grid */
+
+.skill-grid {
+    gap: 25px;
+}
+
+/* Skill Cards */
+
+.skill-card {
+    min-height: 235px;
+    padding: 32px;
+    background-color: #ffffff;
+    border: 1px solid #e2e6ef;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(36, 50, 75, 0.04);
+    transition: transform 0.2s ease,
+                border-color 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.skill-card:hover {
+    border-color: #a69be0;
+    box-shadow: 0 8px 22px rgba(81, 69, 168, 0.09);
+    transform: translateY(-3px);
+}
+
+/* Selected Skill Card */
+
+.skill-card.selected {
+    border: 2px solid #5145a8;
+    background-color: #f8f7ff;
+    box-shadow: 0 6px 18px rgba(81, 69, 168, 0.12);
+}
+
+/* Skill Number */
+
+.skill-number {
+    color: #5145a8;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 18px;
+}
+
+/* Skill Title */
+
+.skill-card h3 {
+    color: #24324b;
+    font-size: 23px;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+/* Skill Description */
+
+.skill-card p {
+    color: #718096;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* Selection Text */
+
+.selection-text {
+    color: #5145a8;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.skill-card.selected .selection-text {
+    color: #3f358a;
+}
+
+/* Start Test Section */
+
+.start-section {
+    margin-top: 45px;
+}
+
+.start-section p {
+    color: #718096;
+    font-size: 14px;
+}
+
+/* Start Button */
+
+.start-button {
+    min-width: 210px;
+    padding: 14px 28px;
+    background-color: #5145a8;
+    border-radius: 7px;
+    font-size: 15px;
+    font-weight: 600;
+    transition: background-color 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.start-button:hover:not(:disabled) {
+    background-color: #3f358a;
+    box-shadow: 0 4px 12px rgba(81, 69, 168, 0.18);
+}
+
+.start-button:disabled {
+    background-color: #c9c7d7;
+    color: #ffffff;
+    cursor: not-allowed;
+}
+
+/* Empty Message */
+
+.empty-message {
+    background-color: #ffffff;
+    border: 1px solid #e2e6ef;
+    border-radius: 10px;
+    color: #718096;
+}
+
+/* Back Link */
+
+.back-link {
+    color: #5145a8;
+    font-weight: 600;
+}
+
+.back-link:hover {
+    color: #3f358a;
+}
+
+/* Page Footer */
+
+.page-footer {
+    background-color: #ffffff;
+    border-top: 1px solid #e2e6ef;
+    color: #8992a3;
+}
+
+/* Responsive Design */
+
+@media (max-width: 650px) {
+
+    .page-header {
+        padding: 16px 5%;
+    }
+
+    .page-header .brand h1 {
+        font-size: 22px;
+    }
+
+    .skill-content {
+        padding: 40px 20px;
+    }
+
+    .welcome-section {
+        margin-bottom: 30px;
+    }
+
+    .welcome-section h2 {
+        font-size: 24px;
+    }
+
+    .skill-card {
+        min-height: auto;
+        padding: 25px;
+    }
+
+    .skill-card h3 {
+        font-size: 21px;
+    }
+
+    .start-button {
+        width: 100%;
+    }
+}

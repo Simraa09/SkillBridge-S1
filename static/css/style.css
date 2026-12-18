@@ -892,3 +892,148 @@ a:focus-visible {
     background-color: #dcd7f5;
     color: #263247;
 }
+
+
+/* =====================================
+   CHUNK 2 - AUTHENTICATION PAGE
+===================================== */
+
+/* Login Page Background */
+
+.login-container {
+    background-color: #f6f7fb;
+    padding: 30px 20px;
+}
+
+/* Login Card */
+
+.login-card {
+    max-width: 440px;
+    padding: 42px 38px;
+    border: 1px solid #e5e7ef;
+    border-radius: 14px;
+    box-shadow: 0 8px 30px rgba(36, 50, 75, 0.07);
+}
+
+/* Brand */
+
+.brand h1 {
+    color: #5145a8;
+    font-size: 29px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.brand p {
+    color: #718096;
+    font-size: 13px;
+}
+
+/* Authentication Heading */
+
+.login-heading h2 {
+    color: #24324b;
+    font-size: 25px;
+    font-weight: 600;
+}
+
+.login-heading p {
+    color: #718096;
+    line-height: 1.6;
+}
+
+/* Form Labels */
+
+.form-group label {
+    color: #344054;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* Form Inputs */
+
+.form-group input {
+    padding: 13px 14px;
+    border: 1px solid #dce1eb;
+    border-radius: 7px;
+    background-color: #ffffff;
+    color: #263247;
+    font-size: 14px;
+    transition: border-color 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.form-group input::placeholder {
+    color: #a0a8b7;
+}
+
+.form-group input:focus {
+    border-color: #5145a8;
+    box-shadow: 0 0 0 3px rgba(81, 69, 168, 0.10);
+    outline: none;
+}
+
+/* Login Button */
+
+.login-button {
+    padding: 13px;
+    background-color: #5145a8;
+    border-radius: 7px;
+    font-size: 15px;
+    font-weight: 600;
+    transition: background-color 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.login-button:hover {
+    background-color: #3f358a;
+    box-shadow: 0 4px 12px rgba(81, 69, 168, 0.18);
+}
+
+/* Error Messages */
+
+.error-message {
+    background-color: #fff1f2;
+    color: #b42340;
+    border: 1px solid #fecdd3;
+    border-radius: 7px;
+    line-height: 1.5;
+}
+
+/* Placeholder Messages */
+
+.placeholder-message {
+    background-color: #f1effb;
+    border: 1px solid #e3def8;
+    color: #5145a8;
+    border-radius: 7px;
+}
+
+/* Login Footer */
+
+.login-footer {
+    color: #8992a3;
+    font-size: 12px;
+}
+
+/* Authentication Responsive Design */
+
+@media (max-width: 480px) {
+
+    .login-container {
+        padding: 20px 15px;
+    }
+
+    .login-card {
+        padding: 30px 22px;
+        border-radius: 10px;
+    }
+
+    .brand h1 {
+        font-size: 25px;
+    }
+
+    .login-heading h2 {
+        font-size: 22px;
+    }
+}

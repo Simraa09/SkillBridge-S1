@@ -1,7 +1,0 @@
-from django.urls import path
-from . import views
-
-
-urlpatterns = [
-    path('skills/', views.skill_selection, name='skill_selection'),
-]

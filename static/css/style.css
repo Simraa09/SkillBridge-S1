@@ -1564,3 +1564,200 @@ a:focus-visible {
         font-size: 13px;
     }
 }
+
+
+
+
+/* =====================================
+   CHUNK 5 - ASSESSMENT RESULTS PAGE
+===================================== */
+
+/* Result Page */
+
+.result-page {
+    background-color: #f6f7fb;
+}
+
+/* Result Content */
+
+.result-content {
+    max-width: 720px;
+    margin: 55px auto;
+    padding: 0 20px;
+}
+
+/* Main Result Card */
+
+.result-card {
+    background-color: #ffffff;
+    padding: 42px 35px;
+    border: 1px solid #e2e6ef;
+    border-radius: 14px;
+    box-shadow: 0 5px 20px rgba(36, 50, 75, 0.06);
+    text-align: center;
+}
+
+/* Result Icon */
+
+.result-icon {
+    background-color: #e8f5ed;
+    color: #218653;
+    width: 60px;
+    height: 60px;
+    font-size: 30px;
+    margin-bottom: 20px;
+}
+
+/* Result Heading */
+
+.result-card h1 {
+    color: #24324b;
+    font-size: 27px;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+/* Result Subtitle */
+
+.result-subtitle {
+    color: #718096;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* Score Section */
+
+.score-section {
+    margin: 32px 0;
+    padding: 28px 20px;
+    background-color: #f1effb;
+    border: 1px solid #e5e0f8;
+    border-radius: 12px;
+}
+
+.score-section p {
+    color: #5d5877;
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+
+.score-section h2 {
+    color: #5145a8;
+    font-size: 44px;
+    font-weight: 700;
+}
+
+/* Result Statistics */
+
+.result-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 32px;
+}
+
+/* Individual Statistic Cards */
+
+.result-stat {
+    padding: 22px 12px;
+    background-color: #f6f7fb;
+    border: 1px solid #e2e6ef;
+    border-radius: 10px;
+}
+
+/* Statistic Numbers */
+
+.result-stat h3 {
+    color: #24324b;
+    font-size: 27px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+/* Statistic Labels */
+
+.result-stat p {
+    color: #718096;
+    font-size: 13px;
+}
+
+/* Correct Answers */
+
+.correct-stat {
+    background-color: #edf8f1;
+    border-color: #d3ecdc;
+}
+
+.correct-stat h3 {
+    color: #218653;
+}
+
+/* Incorrect Answers */
+
+.wrong-stat {
+    background-color: #fff1f2;
+    border-color: #fecdd3;
+}
+
+.wrong-stat h3 {
+    color: #c03950;
+}
+
+/* Result Navigation Button */
+
+.result-button {
+    margin-top: 8px;
+    padding: 14px 30px;
+    background-color: #5145a8;
+    color: #ffffff;
+    border-radius: 7px;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.result-button:hover {
+    background-color: #3f358a;
+}
+
+/* Responsive Result Page */
+
+@media (max-width: 600px) {
+
+    .result-content {
+        width: 100%;
+        margin: 30px auto;
+        padding: 0 15px;
+    }
+
+    .result-card {
+        padding: 30px 18px;
+    }
+
+    .result-card h1 {
+        font-size: 23px;
+    }
+
+    .score-section h2 {
+        font-size: 36px;
+    }
+
+    .result-stats {
+        gap: 8px;
+    }
+
+    .result-stat {
+        padding: 16px 6px;
+    }
+
+    .result-stat h3 {
+        font-size: 21px;
+    }
+
+    .result-stat p {
+        font-size: 11px;
+    }
+
+    .result-button {
+        width: 100%;
+    }
+}

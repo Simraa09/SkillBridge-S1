@@ -30,7 +30,7 @@
 
             {% if messages %}
                 {% for message in messages %}
-                    <div class="error-message">
+                    <div class="{% if message.tags == 'success' %}success-message{% else %}error-message{% endif %}">
                         {{ message }}
                     </div>
                 {% endfor %}

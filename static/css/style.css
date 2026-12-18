@@ -1761,3 +1761,161 @@ a:focus-visible {
         width: 100%;
     }
 }
+
+
+
+/* =========================================
+   CHUNK 6: FINAL UI POLISH & RESPONSIVENESS
+========================================= */
+
+/* Smooth page rendering */
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* Consistent button interactions */
+button,
+.login-button,
+.start-button,
+.submit-test-button,
+.result-button,
+.logout-button,
+.previous-button,
+.next-button {
+    cursor: pointer;
+    transition: background-color 0.2s ease,
+                color 0.2s ease,
+                box-shadow 0.2s ease,
+                transform 0.2s ease;
+}
+
+/* Button hover effects */
+.login-button:hover,
+.start-button:hover,
+.submit-test-button:hover,
+.result-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(63, 53, 138, 0.18);
+}
+
+/* Skill card interaction */
+.skill-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.skill-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 24px rgba(36, 50, 75, 0.10);
+}
+
+/* Better keyboard accessibility */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+    outline: 3px solid rgba(81, 69, 168, 0.35);
+    outline-offset: 3px;
+}
+
+/* Consistent card appearance */
+.login-card,
+.skill-card,
+.question-card,
+.result-card {
+    border-radius: 14px;
+}
+
+/* Prevent long content from breaking layouts */
+.login-card,
+.skill-content,
+.test-content,
+.result-content {
+    min-width: 0;
+}
+
+/* Tablet screens */
+@media (max-width: 768px) {
+    .skill-content,
+    .test-content,
+    .result-content {
+        width: 92%;
+    }
+
+    .skill-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .result-stats {
+        gap: 14px;
+    }
+
+    .page-header {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+}
+
+/* Mobile screens */
+@media (max-width: 480px) {
+    .login-container {
+        padding: 18px;
+    }
+
+    .login-card {
+        width: 100%;
+        padding: 24px 18px;
+    }
+
+    .skill-content,
+    .test-content,
+    .result-content {
+        width: 94%;
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
+    .skill-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .page-header {
+        padding: 14px;
+    }
+
+    .question-card {
+        padding: 18px;
+    }
+
+    .question-navigation {
+        gap: 10px;
+    }
+
+    .result-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .login-button,
+    .start-button,
+    .submit-test-button,
+    .result-button {
+        width: 100%;
+    }
+}
+
+/* Respect reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}
+
+

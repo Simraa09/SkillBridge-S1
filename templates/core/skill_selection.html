@@ -1,3 +1,4 @@
+
 {% load static %}
 
 <!DOCTYPE html>
@@ -6,9 +7,7 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
         <title>Select Skill | SkillBridge</title>
-
         <link rel="stylesheet" href="{% static 'css/style.css' %}">
     </head>
 
@@ -22,34 +21,20 @@
 
                 <form method="POST" action="{% url 'logout' %}">
                     {% csrf_token %}
-                    <button type="submit" class="logout-button">
-                        Logout
-                    </button>
+                    <button type="submit" class="logout-button"> Logout </button>
                 </form>
             </header>
 
-            {% if messages %}
-                {% for message in messages %}
-                    <div class="{% if message.tags == 'success' %}success-message{% else %}error-message{% endif %}">
-                        {{ message }}
-                    </div>
-                {% endfor %}
-            {% endif %}
-
             <section class="skill-content">
                 <div class="welcome-section">
-                    <h2>
-                        Welcome, {{ request.user.first_name|default:request.user.username }}!
-                    </h2>
-
-                    <p>
-                        Select a skill to begin your assessment.
-                    </p>
+                    <h2> Welcome, {{ request.user.first_name|default:request.user.username }}! </h2>
+                    <p> Select a skill to begin your assessment. </p>
                 </div>
 
                 <form method="POST" action="{% url 'start_test' %}" id="skill-form">
                     {% csrf_token %}
                     <input type="hidden" name="domain_id" id="selected-domain">
+
                     <div class="skill-grid">
                         {% for domain in domains %}
                             <button type="button" class="skill-card" data-domain-id="{{ domain.domain_id }}">
@@ -68,9 +53,7 @@
 
                     <div class="start-section">
                         <p id="selection-message"> Please select a skill to continue. </p>
-                        <button type="submit" class="start-button" id="start-button" disabled>
-                            Start Test
-                        </button>
+                        <button type="submit" class="start-button" id="start-button" disabled> Start Test </button>
                     </div>
                 </form>
             </section>
@@ -79,6 +62,7 @@
                 SkillBridge | MCA Project
             </footer>
         </main>
+
         <script>
             const skillCards = document.querySelectorAll('.skill-card');
             const selectedDomain = document.getElementById('selected-domain');
@@ -107,9 +91,7 @@
                         'Your skill has been selected. You can now start the test.';
 
                 });
-
             });
         </script>
     </body>
-
 </html>

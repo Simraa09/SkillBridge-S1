@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Domain, Question
+from .models import Domain, Question, Test
 
 
 @admin.register(Domain)
@@ -20,3 +20,12 @@ class QuestionAdmin(admin.ModelAdmin):
 
     list_filter = ('domain', 'difficulty_level', 'is_active')
     search_fields = ('question_text',)
+
+@admin.register(Test)
+class TestAdmin(admin.ModelAdmin):
+    list_display = (
+        'test_id', 'test_name', 'domain', 'total_questions',
+        'is_active', 'is_visible'
+    )
+    list_filter = ('domain', 'is_active', 'is_visible')
+    search_fields = ('test_name',)

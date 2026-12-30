@@ -1,7 +1,7 @@
 
 from django.db import models
 from django.conf import settings
-from core.models import Domain, Question
+from core.models import Domain, Question, Test
 
 
 class AssessmentAttempt(models.Model):
@@ -25,8 +25,20 @@ class AssessmentAttempt(models.Model):
         related_name='assessment_attempts'
     )
 
+    # Nullable to preserve assessment attempts created before
+    # the introduction of the Test model.
+    test = models.ForeignKey(
+        Test,
+        on_delete=models.PROTECT,
+        related_name='assessment_attempts',
+        null=True,
+        blank=True
+    )
+
     total_questions = models.PositiveIntegerField(default=10)
+
     correct_answers = models.PositiveIntegerField(default=0)
+
     wrong_answers = models.PositiveIntegerField(default=0)
 
     score_obtained = models.DecimalField(
@@ -43,7 +55,11 @@ class AssessmentAttempt(models.Model):
     )
 
     started_at = models.DateTimeField(auto_now_add=True)
-    submitted_at = models.DateTimeField(null=True, blank=True)
+
+    submitted_at = models.DateTimeField(
+        null=True,
+        blank=True
+    )
 
     attempt_status = models.CharField(
         max_length=20,
@@ -80,9 +96,13 @@ class StudentResponse(models.Model):
 
     # Snapshot of the question at the time of the assessment
     question_text_snapshot = models.TextField()
+
     option_a_snapshot = models.CharField(max_length=500)
+
     option_b_snapshot = models.CharField(max_length=500)
+
     option_c_snapshot = models.CharField(max_length=500)
+
     option_d_snapshot = models.CharField(max_length=500)
 
     correct_option_snapshot = models.CharField(
@@ -90,8 +110,13 @@ class StudentResponse(models.Model):
         choices=OPTION_CHOICES
     )
 
-    explanation_snapshot = models.TextField(blank=True, null=True)
+    explanation_snapshot = models.TextField(
+        blank=True,
+        null=True
+    )
+
     difficulty_level_snapshot = models.CharField(max_length=10)
+
     marks_snapshot = models.PositiveIntegerField(default=1)
 
     # Student's submitted answer
@@ -102,7 +127,11 @@ class StudentResponse(models.Model):
         blank=True
     )
 
-    is_correct = models.BooleanField(null=True, blank=True)
+    is_correct = models.BooleanField(
+        null=True,
+        blank=True
+    )
+
     marks_obtained = models.DecimalField(
         max_digits=6,
         decimal_places=2,
@@ -118,4 +147,4 @@ class StudentResponse(models.Model):
         ]
 
     def __str__(self):
-        return f"Response {self.response_id} - Attempt {self.attempt_id}"
+        return f"Response {self.response_id} - Attempt {self.attempt.attempt_id}"

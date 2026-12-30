@@ -8,12 +8,13 @@ class AssessmentAttemptAdmin(admin.ModelAdmin):
         'attempt_id',
         'user',
         'domain',
+        'test',
         'score_percentage',
         'attempt_status',
         'started_at'
     )
 
-    list_filter = ('domain', 'attempt_status')
+    list_filter = ('domain', 'test', 'attempt_status')
     search_fields = ('user__username',)
 
 

@@ -47,6 +47,7 @@ class Question(models.Model):
     )
 
     question_text = models.TextField()
+
     option_a = models.CharField(max_length=500)
     option_b = models.CharField(max_length=500)
     option_c = models.CharField(max_length=500)
@@ -57,7 +58,10 @@ class Question(models.Model):
         choices=OPTION_CHOICES
     )
 
-    explanation = models.TextField(blank=True, null=True)
+    explanation = models.TextField(
+        blank=True,
+        null=True
+    )
 
     difficulty_level = models.CharField(
         max_length=10,

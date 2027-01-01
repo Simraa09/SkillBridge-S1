@@ -1,0 +1,172 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assessment Result - SkillBridge</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            color: #263247;
+        }
+
+        header {
+            background: #263b65;
+            color: white;
+            padding: 18px 6%;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 55px auto;
+            padding: 20px;
+        }
+
+        .result-card {
+            background: white;
+            padding: 35px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 3px 15px #00000012;
+        }
+
+        .percentage {
+            font-size: 48px;
+            font-weight: bold;
+            color: #263b65;
+            margin: 25px 0;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .stat {
+            background: #f4f6fb;
+            padding: 20px 10px;
+            border-radius: 8px;
+        }
+
+        .stat h3 {
+            margin: 0 0 10px;
+        }
+
+        .stat p {
+            margin: 0;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .correct {
+            color: #198754;
+        }
+
+        .wrong {
+            color: #dc3545;
+        }
+
+        .unanswered {
+            color: #d68a00;
+        }
+
+        .button {
+            display: inline-block;
+            background: #263b65;
+            color: white;
+            padding: 13px 25px;
+            border-radius: 6px;
+            text-decoration: none;
+            margin-top: 20px;
+        }
+
+        @media(max-width: 550px) {
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>SkillBridge</h2>
+</header>
+
+<div class="container">
+
+    <div class="result-card">
+
+        {% if attempt.attempt_status == "Completed" %}
+            <h1>Assessment Completed!</h1>
+        {% elif attempt.attempt_status == "Expired" %}
+            <h1>Assessment Time Expired</h1>
+        {% else %}
+            <h1>Assessment Result</h1>
+        {% endif %}
+
+        <h2>{{ attempt.domain_name }} Assessment</h2>
+
+        <div class="percentage">
+            {{ "%.2f"|format(attempt.score_percentage or 0) }}%
+        </div>
+
+        <p>Your assessment result is ready.</p>
+
+        {% set correct = attempt.correct_answers or 0 %}
+        {% set wrong = attempt.wrong_answers or 0 %}
+        {% set unanswered = attempt.total_questions - correct - wrong %}
+
+        <div class="stats">
+
+            <div class="stat">
+                <h3>Total Questions</h3>
+                <p>{{ attempt.total_questions }}</p>
+            </div>
+
+            <div class="stat">
+                <h3 class="correct">Correct</h3>
+                <p class="correct">{{ correct }}</p>
+            </div>
+
+            <div class="stat">
+                <h3 class="wrong">Wrong</h3>
+                <p class="wrong">{{ wrong }}</p>
+            </div>
+
+            <div class="stat">
+                <h3 class="unanswered">Unanswered</h3>
+                <p class="unanswered">{{ unanswered }}</p>
+            </div>
+
+        </div>
+
+        <p>
+            Score Obtained: {{ "%.2f"|format(attempt.score_obtained or 0) }}
+        </p>
+
+        <p>
+            <strong>Status:</strong> {{ attempt.attempt_status }}
+        </p>
+
+        <a href="{{ url_for('student.dashboard') }}" class="button">
+            Back to Dashboard
+        </a>
+
+    </div>
+
+</div>
+
+</body>
+</html>

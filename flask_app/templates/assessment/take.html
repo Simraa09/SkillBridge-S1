@@ -1,0 +1,433 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillBridge - Assessment</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            color: #263247;
+        }
+
+        header {
+            background: #263b65;
+            color: white;
+            padding: 18px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 35px auto;
+            padding: 25px;
+        }
+
+        .test-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            gap: 15px;
+        }
+
+        .timer {
+            background: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            color: #d33;
+        }
+
+        .question-card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px #00000010;
+        }
+
+        .question-card h3 {
+            margin-top: 0;
+        }
+
+        .option {
+            display: block;
+            padding: 12px;
+            margin: 10px 0;
+            background: #f4f6fb;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .option input {
+            margin-right: 10px;
+        }
+
+        .save-status {
+            font-size: 13px;
+            color: #198754;
+            margin-top: 12px;
+        }
+
+        button {
+            border: none;
+            border-radius: 6px;
+            padding: 13px 25px;
+            background: #263b65;
+            color: white;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background: #182a4d;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .submit-area {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        @media(max-width: 600px) {
+            .test-info {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>SkillBridge</h2>
+    <span>{{ attempt.domain_name }} Assessment</span>
+</header>
+
+<div class="container">
+
+    <div class="test-info">
+        <div>
+            <h2>{{ attempt.domain_name }} Test</h2>
+            <p>Total Questions: {{ attempt.total_questions }}</p>
+        </div>
+
+        <div class="timer">
+            Time Left: <span id="timer">Loading...</span>
+        </div>
+    </div>
+
+    <form id="assessmentForm"
+          method="POST"
+          action="{{ url_for('assessment.submit_assessment', attempt_id=attempt.attempt_id) }}">
+
+        {% for question in questions %}
+
+        <div class="question-card">
+
+            <h3>
+                Question {{ question.question_order }}.
+                {{ question.question_text }}
+            </h3>
+
+            {% for letter, option in [
+                ('A', question.option_a),
+                ('B', question.option_b),
+                ('C', question.option_c),
+                ('D', question.option_d)
+            ] %}
+
+            <label class="option">
+                <input
+                    type="radio"
+                    name="question_{{ question.question_id }}"
+                    value="{{ letter }}"
+                    data-question-id="{{ question.question_id }}"
+                    {% if answers.get(question.question_id) == letter %}
+                    checked
+                    {% endif %}
+                >
+                {{ letter }}. {{ option }}
+            </label>
+
+            {% endfor %}
+
+            <div class="save-status"
+                 id="status_{{ question.question_id }}">
+                {% if answers.get(question.question_id) %}
+                    Previously saved
+                {% else %}
+                    Not answered
+                {% endif %}
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+        <div class="submit-area">
+            <button type="submit" id="submitBtn">
+                Submit Assessment
+            </button>
+        </div>
+
+    </form>
+
+</div>
+
+<script>
+    const attemptId = {{ attempt.attempt_id }};
+
+    const deadline = new Date(
+        "{{ attempt.deadline_at.isoformat() }}"
+    ).getTime();
+
+    const form = document.getElementById("assessmentForm");
+    const submitBtn = document.getElementById("submitBtn");
+
+    let submitting = false;
+
+    // Store all ongoing autosave requests.
+    const pendingSaves = new Set();
+
+    // Store the latest selected answer for each question.
+    const latestAnswers = new Map();
+
+    async function saveAnswer(questionId, selectedOption) {
+
+        const status = document.getElementById(
+            "status_" + questionId
+        );
+
+        status.textContent = "Saving...";
+
+        try {
+
+            const response = await fetch(
+                "{{ url_for('assessment.save_answer') }}",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        attempt_id: attemptId,
+                        question_id: questionId,
+                        selected_option: selectedOption
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            if (response.ok && data.success) {
+                status.textContent = "Answer saved";
+                return true;
+            }
+
+            status.textContent = data.message || "Save failed";
+            return false;
+
+        } catch (error) {
+
+            status.textContent = "Connection error - answer not saved";
+            return false;
+
+        }
+    }
+
+    function queueSave(questionId, selectedOption) {
+
+        latestAnswers.set(questionId, selectedOption);
+
+        const promise = saveAnswer(
+            questionId,
+            selectedOption
+        );
+
+        pendingSaves.add(promise);
+
+        promise.then(() => {
+            pendingSaves.delete(promise);
+        });
+
+    }
+
+    // Autosave whenever an option is selected.
+    document.querySelectorAll(
+        'input[type="radio"]'
+    ).forEach(input => {
+
+        input.addEventListener("change", function() {
+
+            if (submitting) {
+                return;
+            }
+
+            queueSave(
+                this.dataset.questionId,
+                this.value
+            );
+
+        });
+
+    });
+
+    async function waitForPendingSaves() {
+
+        while (pendingSaves.size > 0) {
+            await Promise.all([...pendingSaves]);
+        }
+
+    }
+
+    async function submitAssessment(autoSubmit = false) {
+
+        if (submitting) {
+            return;
+        }
+
+        if (!autoSubmit) {
+
+            if (!confirm("Are you sure you want to submit your assessment?")) {
+                return;
+            }
+
+        }
+
+        submitting = true;
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Saving answers...";
+
+        // Wait for all currently running autosave requests.
+        await waitForPendingSaves();
+
+        // Retry any latest answers whose first save failed.
+        const failedAnswers = [];
+
+        for (const [questionId, selectedOption] of latestAnswers) {
+
+            const status = document.getElementById(
+                "status_" + questionId
+            );
+
+            if (status.textContent !== "Answer saved") {
+                failedAnswers.push({
+                    questionId,
+                    selectedOption
+                });
+            }
+
+        }
+
+        for (const answer of failedAnswers) {
+
+            const saved = await saveAnswer(
+                answer.questionId,
+                answer.selectedOption
+            );
+
+            if (!saved) {
+                break;
+            }
+
+        }
+
+        // Submit even on timeout. Server checks the actual deadline.
+        if (failedAnswers.length > 0) {
+
+            const allSaved = failedAnswers.every(answer => {
+                const status = document.getElementById(
+                    "status_" + answer.questionId
+                );
+
+                return status.textContent === "Answer saved";
+            });
+
+            if (!allSaved && !autoSubmit) {
+
+                submitting = false;
+                submitBtn.disabled = false;
+                submitBtn.textContent = "Submit Assessment";
+
+                alert(
+                    "Some answers could not be saved. " +
+                    "Please check your internet connection and try again."
+                );
+
+                return;
+            }
+
+        }
+
+        form.submit();
+
+    }
+
+    // Handle manual submission.
+    form.addEventListener("submit", function(event) {
+
+        event.preventDefault();
+
+        submitAssessment(false);
+
+    });
+
+    // Countdown timer.
+    function updateTimer() {
+
+        if (submitting) {
+            return;
+        }
+
+        const remaining = deadline - Date.now();
+
+        if (remaining <= 0) {
+
+            document.getElementById("timer").textContent = "00:00";
+
+            submitAssessment(true);
+            return;
+
+        }
+
+        const minutes = Math.floor(remaining / 60000);
+
+        const seconds = Math.floor(
+            (remaining % 60000) / 1000
+        );
+
+        document.getElementById("timer").textContent =
+            String(minutes).padStart(2, "0") + ":" +
+            String(seconds).padStart(2, "0");
+
+    }
+
+    updateTimer();
+
+    setInterval(updateTimer, 1000);
+
+</script>
+
+</body>
+</html>

@@ -1,73 +1,28 @@
-
-{% load static %}
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Assessment Result | SkillBridge</title>
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
-</head>
-
-<body>
-
-    <div class="result-page">
-
-        <header class="page-header">
-            <div class="brand">SKILLBRIDGE</div>
-        </header>
-
-        <main class="result-content">
-
-            <section class="result-card">
-
-                <div class="result-icon">✓</div>
-
-                <h1>Assessment Completed!</h1>
-
-                <p class="result-subtitle">
-                    Your {{ attempt.domain.domain_name }} assessment has been submitted successfully.
-                </p>
-
-                <div class="score-section">
-                    <p>Your Score</p>
-
-                    <h2>{{ attempt.score_percentage }}%</h2>
-                </div>
-
-                <div class="result-stats">
-
-                    <div class="result-stat">
-                        <h3>{{ attempt.total_questions }}</h3>
-                        <p>Total Questions</p>
-                    </div>
-
-                    <div class="result-stat correct-stat">
-                        <h3>{{ attempt.correct_answers }}</h3>
-                        <p>Correct Answers</p>
-                    </div>
-
-                    <div class="result-stat wrong-stat">
-                        <h3>{{ attempt.wrong_answers }}</h3>
-                        <p>Wrong Answers</p>
-                    </div>
-
-                </div>
-
-                <a href="{% url 'skill_selection' %}" class="result-button">
-                    Back to Skill Selection
-                </a>
-
-            </section>
-
-        </main>
-
-        <footer class="page-footer">
-            SKILLBRIDGE | Personalized Career Skill Assessment
-        </footer>
-
-    </div>
-
-</body>
-</html>
+{% extends 'base.html' %}
+{% block title %}Assessment Result | SkillBridge{% endblock %}
+{% block content %}
+<section class="result-summary">
+<div class="result-check">✓</div><p class="eyebrow">ASSESSMENT COMPLETED</p><h1>Your results are ready</h1>
+<p class="result-subtitle">{{ attempt.test.test_name|default:attempt.domain.domain_name }} · Submitted {{ attempt.submitted_at|date:"d M Y, H:i" }}</p>
+<div class="score-display"><span>Your score</span><strong>{{ attempt.score_percentage }}%</strong><small>{{ attempt.score_obtained }} marks obtained</small></div>
+<div class="result-metrics"><div><strong>{{ attempt.total_questions }}</strong><span>Total questions</span></div><div><strong class="success-text">{{ attempt.correct_answers }}</strong><span>Correct</span></div><div><strong class="danger-text">{{ attempt.wrong_answers }}</strong><span>Incorrect</span></div></div>
+<a class="button" href="{% url 'skill_selection' %}">Back to My Skills</a>
+</section>
+<section class="section-block">
+<div class="section-heading"><div><h2>Question-wise review</h2><p>Compare your answers with the correct answers.</p></div></div>
+{% for response in responses %}
+<article class="review-card">
+<div class="review-top"><span>Question {{ forloop.counter }} · {{ response.difficulty_level_snapshot }}</span>{% if response.is_correct %}<span class="status-pill status-active">Correct</span>{% else %}<span class="status-pill status-inactive">Incorrect</span>{% endif %}</div>
+<h3>{{ response.question_text_snapshot }}</h3>
+<ul class="answer-list">
+<li class="{% if response.selected_option == 'A' %}selected-answer{% endif %} {% if response.correct_option_snapshot == 'A' %}correct-answer{% endif %}">A. {{ response.option_a_snapshot }}</li>
+<li class="{% if response.selected_option == 'B' %}selected-answer{% endif %} {% if response.correct_option_snapshot == 'B' %}correct-answer{% endif %}">B. {{ response.option_b_snapshot }}</li>
+<li class="{% if response.selected_option == 'C' %}selected-answer{% endif %} {% if response.correct_option_snapshot == 'C' %}correct-answer{% endif %}">C. {{ response.option_c_snapshot }}</li>
+<li class="{% if response.selected_option == 'D' %}selected-answer{% endif %} {% if response.correct_option_snapshot == 'D' %}correct-answer{% endif %}">D. {{ response.option_d_snapshot }}</li>
+</ul>
+<p class="review-meta">Your answer: <strong>{{ response.selected_option }}</strong> · Correct answer: <strong>{{ response.correct_option_snapshot }}</strong></p>
+{% if response.explanation_snapshot %}<p class="explanation"><strong>Explanation:</strong> {{ response.explanation_snapshot }}</p>{% endif %}
+</article>
+{% endfor %}
+</section>
+{% endblock %}

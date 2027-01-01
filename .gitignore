@@ -14,3 +14,10 @@ db.sqlite3
 
 # IDE settings
 .vscode/
+
+# Flask instance and logs
+instance/
+*.log
+
+# Local admin password reset utility
+reset_admin_password.py

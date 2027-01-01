@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %}Domain Management | SkillBridge{% endblock %}
+{% block content %}
+<div class="page-intro page-intro-row">
+    <div>
+        <p class="eyebrow">ADMIN / DOMAINS</p>
+        <h1>Domain Management</h1>
+        <p>Manage the skills available on SkillBridge.</p>
+    </div>
+
+    <a class="button" href="{% url 'domain_create' %}"> + Add Domain </a>
+</div>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Domain</th>
+                <th>Description</th>
+                <th>Total Questions</th>
+                <th>Active Questions</th>
+                <th>Easy</th>
+                <th>Medium</th>
+                <th>Hard</th>
+                <th>Total Tests</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for domain in domains %}
+            <tr>
+                <td>
+                    <strong>{{ domain.domain_name }}</strong>
+                </td>
+
+                <td>
+                    {{ domain.description|default:"—" }}
+                </td>
+
+                <td>{{ domain.question_count }}</td>
+
+                <td>{{ domain.active_question_count }}</td>
+
+                <td>{{ domain.easy_question_count }}</td>
+
+                <td>{{ domain.medium_question_count }}</td>
+
+                <td>{{ domain.hard_question_count }}</td>
+
+                <td>
+                    <strong>{{ domain.test_count }}</strong>
+                </td>
+
+                <td>
+                    <span class="status-pill {% if domain.is_active %}status-active{% else %}status-inactive{% endif %}">
+                        {% if domain.is_active %}
+                            Active
+                        {% else %}
+                            Inactive
+                        {% endif %}
+                    </span>
+                </td>
+
+                <td class="actions-cell">
+
+                    <a href="{% url 'domain_edit' domain.domain_id %}"> Edit </a>
+                    <form method="POST"
+                          action="{% url 'domain_toggle_status' domain.domain_id %}">
+                        {% csrf_token %}
+
+                        <button class="button-link" type="submit">
+                            {% if domain.is_active %}
+                                Deactivate
+                            {% else %}
+                                Activate
+                            {% endif %}
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="10" class="empty-cell">
+                    No domains have been created.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<a class="back-link" href="{% url 'admin_dashboard' %}"> ← Back to dashboard </a>
+{% endblock %}

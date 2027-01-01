@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Test Management | SkillBridge{% endblock %}
+{% block content %}
+<div class="page-intro page-intro-row"><div><p class="eyebrow">ADMIN / TESTS</p><h1>Test Management</h1><p>Configure tests and control student availability.</p></div><a class="button" href="{% url 'test_create' %}">+ Create Test</a></div>
+<div class="table-wrap"><table>
+<thead><tr><th>Test</th><th>Domain</th><th>Questions (E/M/H)</th><th>Total</th><th>Active</th><th>Visible</th><th>Actions</th></tr></thead>
+<tbody>{% for test in tests %}
+<tr><td><strong>{{ test.test_name }}</strong></td><td>{{ test.domain.domain_name }}</td><td>{{ test.easy_count }} / {{ test.medium_count }} / {{ test.hard_count }}</td><td>{{ test.total_questions }}</td>
+<td><span class="status-pill {% if test.is_active %}status-active{% else %}status-inactive{% endif %}">{% if test.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+<td><span class="status-pill {% if test.is_visible %}status-active{% else %}status-inactive{% endif %}">{% if test.is_visible %}Visible{% else %}Hidden{% endif %}</span></td>
+<td class="actions-cell"><a href="{% url 'test_edit' test.test_id %}">Edit</a>
+<form method="POST" action="{% url 'test_toggle_active' test.test_id %}">{% csrf_token %}<button class="button-link" type="submit">{% if test.is_active %}Deactivate{% else %}Activate{% endif %}</button></form>
+<form method="POST" action="{% url 'test_toggle_visibility' test.test_id %}">{% csrf_token %}<button class="button-link" type="submit">{% if test.is_visible %}Hide{% else %}Make visible{% endif %}</button></form></td></tr>
+{% empty %}<tr><td colspan="7" class="empty-cell">No tests created yet. Create a test to make it available to students.</td></tr>{% endfor %}</tbody></table></div>
+<div class="info-note">A test must be active and visible, and its domain must be active, before students can attempt it. Publishing also checks that enough active questions exist at each difficulty level.</div>
+<a class="back-link" href="{% url 'admin_dashboard' %}">← Back to dashboard</a>
+{% endblock %}

@@ -1,0 +1,211 @@
+{% extends 'base.html' %}
+{% block title %}Question Management | SkillBridge{% endblock %}
+{% block content %}
+
+<div class="page-intro page-intro-row">
+    <div>
+        <p class="eyebrow">ADMIN / QUESTION BANK</p>
+        <h1>Question Management</h1>
+        <p>{{ questions|length }} question(s) match your filters.</p>
+    </div>
+
+    <a class="button" href="{% url 'question_create' %}">
+        + Add Question
+    </a>
+</div>
+
+<!-- FILTER SECTION -->
+
+<form method="GET" class="filter-bar">
+
+    <input
+        type="search"
+        name="q"
+        value="{{ search }}"
+        placeholder="Search question or domain">
+
+    <select name="domain">
+        <option value="">All domains</option>
+        {% for domain in domains %}
+        <option
+            value="{{ domain.domain_id }}"
+            {% if selected_domain == domain.domain_id|stringformat:"s" %}selected{% endif %}>
+            {{ domain.domain_name }}
+        </option>
+        {% endfor %}
+    </select>
+
+    <select name="status">
+        <option value="">All statuses</option>
+        <option value="active" {% if selected_status == 'active' %}selected{% endif %}>
+            Active
+        </option>
+        <option value="inactive" {% if selected_status == 'inactive' %}selected{% endif %}>
+            Inactive
+        </option>
+    </select>
+
+    <button class="button button-small" type="submit">
+        Filter
+    </button>
+
+    <a class="text-link" href="{% url 'question_list' %}">
+        Clear
+    </a>
+</form>
+
+
+
+
+<!-- CSV BULK UPLOAD -->
+
+<section class="bulk-upload-panel">
+
+    <!-- LEFT PARTITION -->
+    <div class="bulk-upload-info">
+
+        <div class="bulk-upload-icon">
+            <span> ▤ </span>
+        </div>
+        <div class="bulk-upload-text">
+            <h2>Bulk Upload Questions</h2>
+            <p>Import multiple questions into your question bank at once.</p>
+        </div>
+
+    </div>
+
+    <!-- RIGHT PARTITION -->
+    <form
+        method="POST"
+        action="{% url 'question_bulk_upload' %}"
+        enctype="multipart/form-data"
+        class="bulk-upload-form">
+
+        {% csrf_token %}
+
+        <label for="questions_file" class="bulk-file-button">
+            <span class="bulk-file-button-title">
+                📁 Browse Files
+            </span>
+            <span id="selected-file-name" class="selected-file-name">
+                No file chosen
+            </span>
+        </label>
+
+        <input
+            type="file"
+            id="questions_file"
+            name="questions_file"
+            accept=".csv,text/csv"
+            required
+            hidden>
+
+        <button type="submit" class="bulk-upload-submit">
+            <span class="bulk-upload-arrow">↑</span>
+            Upload Questions
+        </button>
+
+    </form>
+
+</section>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const fileInput = document.getElementById('questions_file');
+    const fileName = document.getElementById('selected-file-name');
+    if (!fileInput || !fileName) return;
+    fileInput.addEventListener('change', function () {
+        if (this.files.length > 0) {
+            fileName.textContent = this.files[0].name;
+            fileName.title = this.files[0].name;
+        } else {
+            fileName.textContent = 'No file selected';
+            fileName.title = '';
+        }
+    });
+});
+</script>
+
+<!-- QUESTION TABLE -->
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Domain</th>
+                <th>Question</th>
+                <th>Difficulty</th>
+                <th>Marks</th>
+                <th>Correct</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for question in questions %}
+            <tr>
+                <td>{{ question.question_id }}</td>
+                <td>{{ question.domain.domain_name }}</td>
+                <td class="question-preview">
+                    {{ question.question_text|truncatechars:95 }}
+                </td>
+                <td>{{ question.difficulty_level }}</td>
+                <td>{{ question.marks }}</td>
+                <td>{{ question.correct_option }}</td>
+                <td>
+                    <span class="status-pill {% if question.is_active %}status-active{% else %}status-inactive{% endif %}">
+                        {% if question.is_active %}
+                            Active
+                        {% else %}
+                            Inactive
+                        {% endif %}
+                    </span>
+                </td>
+                <td class="actions-cell">
+                    <a href="{% url 'question_edit' question.question_id %}">
+                        Edit
+                    </a>
+                    <form
+                        method="POST"
+                        action="{% url 'question_toggle_status' question.question_id %}"
+                    >
+                        {% csrf_token %}
+
+                        <button class="button-link" type="submit">
+                            {% if question.is_active %}
+                                Deactivate
+                            {% else %}
+                                Activate
+                            {% endif %}
+                        </button>
+                    </form>
+
+                    <form
+                        method="POST"
+                        action="{% url 'question_delete' question.question_id %}"
+                        onsubmit="return confirm('Delete this question? If it is used in assessment history, it will be deactivated instead.');"
+                    >
+                        {% csrf_token %}
+
+                        <button class="button-link danger-link" type="submit">
+                            Delete
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="8" class="empty-cell">
+                    No questions found.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<a class="back-link" href="{% url 'admin_dashboard' %}">
+    ← Back to dashboard
+</a>
+{% endblock %}

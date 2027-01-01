@@ -1,0 +1,74 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | SkillBridge</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <nav class="dashboard-navbar">
+        <h2>SkillBridge Admin</h2>
+        <a href="{{ url_for('auth.logout') }}" class="logout-btn">Logout</a>
+    </nav>
+
+    <main class="dashboard-container">
+
+        <section class="welcome-section">
+            <h1>Welcome, Admin!</h1>
+            <p>Manage students, domains, questions and assessments.</p>
+        </section>
+
+        <section class="admin-stats">
+
+            <div class="stat-card">
+                <h3>Total Students</h3>
+                <p>{{ total_students }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Active Domains</h3>
+                <p>{{ total_domains }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Active Questions</h3>
+                <p>{{ total_questions }}</p>
+            </div>
+
+        </section>
+
+        <section class="admin-management">
+            <h2>Management</h2>
+
+            <div class="admin-grid">
+
+                <a href="{{ url_for('admin.manage_domains') }}" class="admin-card">
+                    <h3>Manage Domains</h3>
+                    <p>Add and manage technical domains.</p>
+                </a>
+
+                <a href="{{ url_for('admin.manage_questions') }}" class="admin-card">
+                    <h3>Manage Questions</h3>
+                    <p>Add and manage questions in the question bank.</p>
+                </a>
+
+                <a href="{{ url_for('admin.import_questions') }}" class="admin-card">
+                    <h3>Import Questions</h3>
+                    <p>Upload question banks using Excel files.</p>
+                </a>
+
+                <a href="{{ url_for('admin.manage_assessments') }}" class="admin-card">
+                    <h3>Assessment Configuration</h3>
+                    <p>Configure question count, difficulty and time limits.</p>
+                </a>
+
+            </div>
+        </section>
+
+    </main>
+
+</body>
+</html>

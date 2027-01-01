@@ -1,0 +1,95 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Domains | SkillBridge</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <h2>SkillBridge - Admin</h2>
+        <a href="{{ url_for('admin.dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('auth.logout') }}">Logout</a>
+    </nav>
+
+    <main class="dashboard-container">
+
+        <h1>Manage Domains</h1>
+        <p>Add and manage assessment domains.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="alert {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <section class="admin-card">
+            <h2>Add New Domain</h2>
+
+            <form method="POST"
+                  action="{{ url_for('admin.add_domain') }}">
+
+                <div class="form-group">
+                    <label>Domain Name</label>
+                    <input type="text"
+                           name="domain_name"
+                           placeholder="Example: Java"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea name="description"
+                              placeholder="Enter domain description"></textarea>
+                </div>
+
+                <button type="submit" class="primary-btn">
+                    Add Domain
+                </button>
+            </form>
+        </section>
+
+        <section class="admin-card">
+            <h2>Available Domains</h2>
+
+            {% if domains %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Domain Name</th>
+                            <th>Description</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for domain in domains %}
+                            <tr>
+                                <td>{{ domain.domain_id }}</td>
+                                <td>{{ domain.domain_name }}</td>
+                                <td>{{ domain.description or '-' }}</td>
+                                <td>
+                                    {% if domain.is_active %}
+                                        Active
+                                    {% else %}
+                                        Inactive
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p>No domains added yet.</p>
+            {% endif %}
+        </section>
+
+    </main>
+
+</body>
+</html>

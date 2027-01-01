@@ -1,0 +1,145 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Questions | SkillBridge</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<nav class="navbar">
+    <h2>SkillBridge - Admin</h2>
+    <a href="{{ url_for('admin.dashboard') }}">Dashboard</a>
+    <a href="{{ url_for('auth.logout') }}">Logout</a>
+</nav>
+
+<main class="dashboard-container">
+
+    <h1>Manage Questions</h1>
+    <p>Add MCQ questions for Java and SQL assessments.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="alert {{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <section class="admin-card">
+        <h2>Add New Question</h2>
+
+        <form method="POST"
+              action="{{ url_for('admin.add_question') }}">
+
+            <div class="form-group">
+                <label>Select Domain</label>
+                <select name="domain_id" required>
+                    <option value="">Choose Domain</option>
+                    {% for domain in domains %}
+                        <option value="{{ domain.domain_id }}">
+                            {{ domain.domain_name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Question</label>
+                <textarea name="question_text"
+                          rows="3" required
+                          placeholder="Enter question"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Option A</label>
+                <input type="text" name="option_a" required>
+            </div>
+
+            <div class="form-group">
+                <label>Option B</label>
+                <input type="text" name="option_b" required>
+            </div>
+
+            <div class="form-group">
+                <label>Option C</label>
+                <input type="text" name="option_c" required>
+            </div>
+
+            <div class="form-group">
+                <label>Option D</label>
+                <input type="text" name="option_d" required>
+            </div>
+
+            <div class="form-group">
+                <label>Correct Answer</label>
+                <select name="correct_option" required>
+                    <option value="">Select Answer</option>
+                    <option value="A">Option A</option>
+                    <option value="B">Option B</option>
+                    <option value="C">Option C</option>
+                    <option value="D">Option D</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Difficulty</label>
+                <select name="difficulty" required>
+                    <option value="">Select Difficulty</option>
+                    <option value="Easy">Easy</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Hard">Hard</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Explanation (Optional)</label>
+                <textarea name="explanation"
+                          rows="2"
+                          placeholder="Explain the correct answer"></textarea>
+            </div>
+
+            <button type="submit" class="primary-btn">
+                Add Question
+            </button>
+
+        </form>
+    </section>
+
+    <section class="admin-card">
+        <h2>Question Bank</h2>
+
+        {% if questions %}
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Domain</th>
+                    <th>Question</th>
+                    <th>Difficulty</th>
+                    <th>Correct Answer</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for question in questions %}
+                <tr>
+                    <td>{{ question.question_id }}</td>
+                    <td>{{ question.domain_name }}</td>
+                    <td>{{ question.question_text }}</td>
+                    <td>{{ question.difficulty }}</td>
+                    <td>{{ question.correct_option }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+            <p>No questions added yet.</p>
+        {% endif %}
+    </section>
+
+</main>
+
+</body>
+</html>

@@ -1,0 +1,213 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assessment Configuration | SkillBridge</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .config-container {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .config-card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        .config-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .config-grid label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: 600;
+        }
+
+        .config-grid input {
+            width: 100%;
+            padding: 10px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .availability {
+            font-size: 13px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .save-btn {
+            padding: 11px 22px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            background: #2563eb;
+            color: white;
+            font-weight: 600;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-bottom: 20px;
+            text-decoration: none;
+        }
+
+        .status-row {
+            margin: 15px 0;
+        }
+
+        .status-row label {
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <h2>SkillBridge - Assessment Configuration</h2>
+        <a href="{{ url_for('auth.logout') }}">Logout</a>
+    </nav>
+
+    <div class="config-container">
+
+        <a href="{{ url_for('admin.dashboard') }}" class="back-btn">
+            ← Back to Dashboard
+        </a>
+
+        <h2>Assessment Configuration</h2>
+
+        <p>
+            Configure the number of questions, difficulty distribution
+            and time limit for each assessment.
+        </p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-message {{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% for config in configurations %}
+
+            {% set counts = availability.get(config.domain_id, {}) %}
+
+            <div class="config-card">
+
+                <h3>{{ config.domain_name }}</h3>
+
+                <form method="POST"
+                      action="{{ url_for('admin.manage_assessments') }}">
+
+                    <input type="hidden"
+                           name="domain_id"
+                           value="{{ config.domain_id }}">
+
+                    <div class="config-grid">
+
+                        <div>
+                            <label>Easy Questions</label>
+
+                            <input type="number"
+                                   name="easy_count"
+                                   min="0"
+                                   max="{{ counts.get('Easy', 0) }}"
+                                   value="{{ config.easy_count or 0 }}"
+                                   required>
+
+                            <div class="availability">
+                                Available: {{ counts.get('Easy', 0) }}
+                            </div>
+                        </div>
+
+                        <div>
+                            <label>Medium Questions</label>
+
+                            <input type="number"
+                                   name="medium_count"
+                                   min="0"
+                                   max="{{ counts.get('Medium', 0) }}"
+                                   value="{{ config.medium_count or 0 }}"
+                                   required>
+
+                            <div class="availability">
+                                Available: {{ counts.get('Medium', 0) }}
+                            </div>
+                        </div>
+
+                        <div>
+                            <label>Hard Questions</label>
+
+                            <input type="number"
+                                   name="hard_count"
+                                   min="0"
+                                   max="{{ counts.get('Hard', 0) }}"
+                                   value="{{ config.hard_count or 0 }}"
+                                   required>
+
+                            <div class="availability">
+                                Available: {{ counts.get('Hard', 0) }}
+                            </div>
+                        </div>
+
+                        <div>
+                            <label>Time Limit (Minutes)</label>
+
+                            <input type="number"
+                                   name="time_limit_minutes"
+                                   min="1"
+                                   value="{{ config.time_limit_minutes or 10 }}"
+                                   required>
+                        </div>
+
+                    </div>
+
+                    <div class="status-row">
+
+                        <label>
+                            <input type="checkbox"
+                                   name="is_active"
+                                   {% if config.is_active %}checked{% endif %}>
+
+                            Assessment Active
+                        </label>
+
+                    </div>
+
+                    <button type="submit" class="save-btn">
+                        Save Configuration
+                    </button>
+
+                </form>
+
+            </div>
+
+        {% else %}
+
+            <p>No active domains available.</p>
+
+        {% endfor %}
+
+    </div>
+
+</body>
+</html>

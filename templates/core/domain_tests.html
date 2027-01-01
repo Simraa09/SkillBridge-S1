@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}{{ domain.domain_name }} Tests | SkillBridge{% endblock %}
+{% block content %}
+<div class="page-intro"><p class="eyebrow"><a href="{% url 'skill_selection' %}">MY SKILLS</a> / {{ domain.domain_name|upper }}</p><h1>{{ domain.domain_name }} Assessments</h1><p>Select a test to begin. Each test has its own question and difficulty configuration.</p></div>
+<div class="test-choice-grid">
+{% for test in tests %}
+<article class="test-choice-card"><div><span class="eyebrow">ASSESSMENT</span><h2>{{ test.test_name }}</h2><p class="student-question-count">{{ test.total_questions }} Question{{ test.total_questions|pluralize }}</p></div>
+<form method="POST" action="{% url 'start_test' %}">{% csrf_token %}<input type="hidden" name="test_id" value="{{ test.test_id }}"><button class="button" type="submit">Start Test →</button></form>
+</article>
+{% empty %}<div class="empty-panel"><h3>No tests available</h3><p>There are currently no published tests for this domain.</p></div>{% endfor %}
+</div>
+<a class="back-link" href="{% url 'skill_selection' %}">← Back to skills</a>
+{% endblock %}

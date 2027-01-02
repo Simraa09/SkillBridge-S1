@@ -1,6 +1,5 @@
 import csv
 import io
-
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required, user_passes_test
@@ -9,26 +8,20 @@ from django.db.models import Count, Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
-
 from assessments.models import AssessmentAttempt
 from .forms import DomainForm, QuestionForm, TestForm
 from .models import Domain, Question, Test
 
-
 def is_admin(user):
     return user.is_authenticated and (user.is_staff or user.is_superuser)
-
 
 def is_student(user):
     return user.is_authenticated and not (user.is_staff or user.is_superuser)
 
-
 admin_required = user_passes_test(is_admin, login_url='login')
 student_required = user_passes_test(is_student, login_url='login')
 
-
 # -------------------- DASHBOARDS --------------------
-
 @admin_required
 def admin_dashboard(request):
     User = get_user_model()
@@ -48,7 +41,6 @@ def admin_dashboard(request):
     }
     return render(request, 'core/admin_dashboard.html', context)
 
-
 @student_required
 def skill_selection(request):
     domains = Domain.objects.filter(
@@ -63,7 +55,6 @@ def skill_selection(request):
     ).distinct().order_by('domain_name')
     return render(request, 'core/skill_selection.html', {'domains': domains})
 
-
 @student_required
 def domain_tests(request, domain_id):
     domain = get_object_or_404(Domain, domain_id=domain_id, is_active=True)
@@ -74,9 +65,7 @@ def domain_tests(request, domain_id):
         {'domain': domain, 'tests': tests}
     )
 
-
 # -------------------- DOMAIN MANAGEMENT --------------------
-
 
 @admin_required
 def domain_list(request):
@@ -95,8 +84,6 @@ def domain_list(request):
         {'domains': domains}
     )
 
-
-
 @admin_required
 def domain_create(request):
     form = DomainForm(request.POST or None)
@@ -105,7 +92,6 @@ def domain_create(request):
         messages.success(request, 'Domain added successfully.')
         return redirect('domain_list')
     return render(request, 'core/domain_form.html', {'form': form, 'page_title': 'Add Domain'})
-
 
 @admin_required
 def domain_edit(request, domain_id):
@@ -120,7 +106,6 @@ def domain_edit(request, domain_id):
         {'form': form, 'page_title': 'Edit Domain', 'domain': domain}
     )
 
-
 @admin_required
 @require_POST
 def domain_toggle_status(request, domain_id):
@@ -132,7 +117,6 @@ def domain_toggle_status(request, domain_id):
         f'{domain.domain_name} is now {"active" if domain.is_active else "inactive"}.'
     )
     return redirect('domain_list')
-
 
 # -------------------- QUESTION MANAGEMENT --------------------
 
@@ -164,7 +148,6 @@ def question_list(request):
         'selected_status': status,
     })
 
-
 @admin_required
 def question_create(request):
     form = QuestionForm(request.POST or None)
@@ -173,7 +156,6 @@ def question_create(request):
         messages.success(request, 'Question added successfully.')
         return redirect('question_list')
     return render(request, 'core/question_form.html', {'form': form, 'page_title': 'Add Question'})
-
 
 @admin_required
 def question_edit(request, question_id):
@@ -188,7 +170,6 @@ def question_edit(request, question_id):
         {'form': form, 'page_title': 'Edit Question', 'question': question}
     )
 
-
 @admin_required
 @require_POST
 def question_toggle_status(request, question_id):
@@ -200,8 +181,6 @@ def question_toggle_status(request, question_id):
         f'Question #{question.question_id} is now {"active" if question.is_active else "inactive"}.'
     )
     return redirect('question_list')
-
-
 
 @admin_required
 @require_POST
@@ -231,8 +210,10 @@ def question_bulk_upload(request):
         'domain', 'question_text', 'option_a', 'option_b', 'option_c',
         'option_d', 'correct_option', 'explanation', 'difficulty_level', 'marks'
     }
+
     headers = {str(header).strip() for header in (reader.fieldnames or [])}
     missing_columns = required_columns - headers
+
     if missing_columns:
         messages.error(
             request,
@@ -244,6 +225,7 @@ def question_bulk_upload(request):
         domain.domain_name.strip().lower(): domain
         for domain in Domain.objects.all()
     }
+
     valid_difficulties = {'Easy', 'Medium', 'Hard'}
     valid_options = {'A', 'B', 'C', 'D'}
     questions_to_create = []
@@ -288,6 +270,7 @@ def question_bulk_upload(request):
             continue
 
         duplicate_key = (domain.pk, question_text.casefold())
+
         if duplicate_key in seen_in_file or Question.objects.filter(
             domain=domain, question_text__iexact=question_text
         ).exists():
@@ -332,10 +315,10 @@ def question_bulk_upload(request):
 
     return redirect('question_list')
 
-
 @admin_required
 def question_bank_counts(request):
     domain_id = request.GET.get('domain_id')
+
     if not domain_id:
         return JsonResponse({'error': 'Select a domain first.'}, status=400)
 
@@ -348,7 +331,6 @@ def question_bank_counts(request):
         'medium': active_questions.filter(difficulty_level='Medium').count(),
         'hard': active_questions.filter(difficulty_level='Hard').count(),
     })
-
 
 @admin_required
 @require_POST
@@ -368,7 +350,6 @@ def question_delete(request, question_id):
 
     return redirect('question_list')
 
-
 # -------------------- TEST MANAGEMENT --------------------
 
 @admin_required
@@ -381,7 +362,6 @@ def test_list(request):
     ).order_by('domain__domain_name', 'test_name')
     return render(request, 'core/test_list.html', {'tests': tests})
 
-
 @admin_required
 def test_create(request):
     form = TestForm(request.POST or None)
@@ -393,7 +373,6 @@ def test_create(request):
         messages.success(request, 'Test created. Activate and make it visible when ready.')
         return redirect('test_list')
     return render(request, 'core/test_form.html', {'form': form, 'page_title': 'Create Test'})
-
 
 @admin_required
 def test_edit(request, test_id):
@@ -408,7 +387,6 @@ def test_edit(request, test_id):
         {'form': form, 'page_title': 'Edit Test', 'test': test}
     )
 
-
 def test_has_enough_questions(test):
     if not test.domain.is_active:
         return False, 'The domain is inactive. Activate the domain before activating this test.'
@@ -418,18 +396,21 @@ def test_has_enough_questions(test):
         'Medium': test.medium_count,
         'Hard': test.hard_count,
     }
+
     for difficulty, amount in required.items():
         available = Question.objects.filter(
             domain=test.domain,
             difficulty_level=difficulty,
             is_active=True
         ).count()
+
         if amount > available:
             return False, f'This test requires {amount} active {difficulty} questions, but only {available} are available.'
+        
     if test.total_questions <= 0 or sum(required.values()) != test.total_questions:
         return False, 'The test question distribution is invalid.'
+    
     return True, ''
-
 
 @admin_required
 @require_POST
@@ -448,7 +429,6 @@ def test_toggle_active(request, test_id):
             test.save(update_fields=['is_active'])
             messages.success(request, 'Test activated successfully.')
     return redirect('test_list')
-
 
 @admin_required
 @require_POST
@@ -471,7 +451,6 @@ def test_toggle_visibility(request, test_id):
         messages.success(request, 'Test is now hidden from students.')
     return redirect('test_list')
 
-
 # -------------------- STUDENT AND ATTEMPT MANAGEMENT --------------------
 
 @admin_required
@@ -480,7 +459,9 @@ def student_list(request):
     students = User.objects.filter(
         is_staff=False, is_superuser=False
     ).order_by('first_name', 'last_name', 'username')
+
     search = request.GET.get('q', '').strip()
+
     if search:
         students = students.filter(
             Q(username__icontains=search) |
@@ -490,17 +471,17 @@ def student_list(request):
         )
     return render(request, 'core/student_list.html', {'students': students, 'search': search})
 
-
 @admin_required
 def attempt_list(request):
     attempts = AssessmentAttempt.objects.select_related(
         'user', 'domain', 'test'
     ).order_by('-started_at')
+
     status = request.GET.get('status', '')
+
     if status in ['Completed', 'In Progress']:
         attempts = attempts.filter(attempt_status=status)
     return render(request, 'core/attempt_list.html', {'attempts': attempts, 'selected_status': status})
-
 
 @admin_required
 def attempt_detail(request, attempt_id):

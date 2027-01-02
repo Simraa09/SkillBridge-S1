@@ -1,12 +1,10 @@
 from django.contrib import admin
 from .models import Domain, Question, Test
 
-
 @admin.register(Domain)
 class DomainAdmin(admin.ModelAdmin):
     list_display = ('domain_id', 'domain_name')
     search_fields = ('domain_name',)
-
 
 @admin.register(Question)
 class QuestionAdmin(admin.ModelAdmin):

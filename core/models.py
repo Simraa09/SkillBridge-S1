@@ -1,7 +1,5 @@
-
 from django.db import models
 from django.core.exceptions import ValidationError
-
 
 class Domain(models.Model):
 
@@ -21,7 +19,6 @@ class Domain(models.Model):
 
     def __str__(self):
         return self.domain_name
-
 
 class Question(models.Model):
 
@@ -69,17 +66,14 @@ class Question(models.Model):
     )
 
     marks = models.PositiveIntegerField(default=1)
-
     is_active = models.BooleanField(default=True)
 
     def __str__(self):
         return f"{self.domain.domain_name} - Question {self.question_id}"
 
-
 class Test(models.Model):
 
     test_id = models.AutoField(primary_key=True)
-
     test_name = models.CharField(max_length=150)
 
     domain = models.ForeignKey(
@@ -89,17 +83,11 @@ class Test(models.Model):
     )
 
     total_questions = models.PositiveIntegerField()
-
     easy_count = models.PositiveIntegerField(default=0)
-
     medium_count = models.PositiveIntegerField(default=0)
-
     hard_count = models.PositiveIntegerField(default=0)
-
     is_active = models.BooleanField(default=False)
-
     is_visible = models.BooleanField(default=False)
-
     created_at = models.DateTimeField(auto_now_add=True)
 
     def clean(self):
@@ -110,7 +98,6 @@ class Test(models.Model):
         easy_count = self.easy_count or 0
         medium_count = self.medium_count or 0
         hard_count = self.hard_count or 0
-
         difficulty_total = easy_count + medium_count + hard_count
         errors = {}
 

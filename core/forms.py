@@ -2,7 +2,6 @@ from django import forms
 from django.db.models import Q
 from .models import Domain, Question, Test
 
-
 class DomainForm(forms.ModelForm):
     class Meta:
         model = Domain
@@ -11,7 +10,6 @@ class DomainForm(forms.ModelForm):
             'domain_name': forms.TextInput(attrs={'placeholder': 'Enter domain name'}),
             'description': forms.Textarea(attrs={'rows': 3, 'placeholder': 'Describe this skill domain'}),
         }
-
 
 class QuestionForm(forms.ModelForm):
     class Meta:
@@ -34,7 +32,6 @@ class QuestionForm(forms.ModelForm):
                 Q(is_active=True) | Q(domain_id=self.instance.domain_id)
             )
         self.fields['domain'].queryset = domains.order_by('domain_name')
-
 
 
 class TestForm(forms.ModelForm):
@@ -94,5 +91,4 @@ class TestForm(forms.ModelForm):
                         f'{difficulty.lower()}_count',
                         f'Only {available} active {difficulty} questions are available in this domain.'
                     )
-
         return cleaned

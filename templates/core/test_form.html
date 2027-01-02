@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% block title %}{{ page_title }} | SkillBridge{% endblock %}
+{% block content %}
+<div class="form-page test-form-page">
+    <p class="eyebrow">ADMIN / TESTS</p>
+    <h1>{{ page_title }}</h1>
+    <p class="form-subtitle">
+        Configure the test and select the required question distribution.
+    </p>
+
+    <form method="POST" class="form-card test-creation-card">
+        {% csrf_token %}
+        {% for field in form %}
+
+        <div class="form-group test-form-group">
+
+            <label for="{{ field.id_for_label }}">
+                {{ field.label }}
+            </label>
+
+            {{ field }}
+
+            {% for error in field.errors %}
+                <p class="field-error">{{ error }}</p>
+            {% endfor %}
+            {% if field.name == 'domain' %}
+
+            
+        <div id="question-bank-summary" class="question-bank-summary" hidden>
+            <strong class="bank-summary-title"> Question Bank Availability </strong>
+
+            <div class="question-bank-counts">
+                <span>
+                    Total Questions <strong id="bank-total">0</strong>
+                </span>
+                <span class="bank-separator">|</span>
+                <span>
+                    Easy <strong id="bank-easy">0</strong>
+                </span>
+                <span class="bank-separator">|</span>
+                <span>
+                    Medium <strong id="bank-medium">0</strong>
+                </span>
+                <span class="bank-separator">|</span>
+                <span>
+                    Hard <strong id="bank-hard">0</strong>
+                </span>
+            </div>
+        </div>
+
+
+            <p id="question-bank-loading" class="bank-loading" hidden>
+                Loading question-bank availability...
+            </p>
+            <p id="question-bank-error" class="field-error" hidden></p>
+            {% endif %}
+        </div>
+
+        {% endfor %}
+        <div class="info-note">
+            Easy + Medium + Hard must equal the total number of questions.<br>
+            Only active questions are included in the availability count.
+        </div>
+
+        <div class="form-actions">
+
+            <button class="button" type="submit">
+                Save Test
+            </button>
+
+            <a class="button button-light" href="{% url 'test_list' %}">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const domainSelect = document.getElementById('id_domain');
+    const summary = document.getElementById('question-bank-summary');
+    const loading = document.getElementById('question-bank-loading');
+    const errorBox = document.getElementById('question-bank-error');
+    const countsUrl = "{% url 'question_bank_counts' %}";
+
+    if (!domainSelect || !summary) return;
+
+    function clearSummary() {
+        summary.hidden = true;
+        errorBox.hidden = true;
+        loading.hidden = true;
+    }
+
+    async function loadCounts() {
+        const domainId = domainSelect.value;
+        clearSummary();
+        if (!domainId) return;
+        loading.hidden = false;
+
+        try {
+            const response = await fetch(
+                countsUrl + '?domain_id=' + encodeURIComponent(domainId)
+            );
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.error || 'Could not load question counts.'
+                );
+            }
+            document.getElementById('bank-total').textContent = data.total;
+            document.getElementById('bank-easy').textContent = data.easy;
+            document.getElementById('bank-medium').textContent = data.medium;
+            document.getElementById('bank-hard').textContent = data.hard;
+            summary.hidden = false;
+        } catch (error) {
+            errorBox.textContent = error.message;
+            errorBox.hidden = false;
+        } finally {
+
+            loading.hidden = true;
+        }
+    }
+    domainSelect.addEventListener('change', loadCounts);
+    if (domainSelect.value) {
+        loadCounts();
+    }
+});
+</script>
+{% endblock %}

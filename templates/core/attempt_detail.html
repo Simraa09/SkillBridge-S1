@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Attempt #{{ attempt.attempt_id }} | SkillBridge{% endblock %}
+{% block content %}
+<div class="page-intro"><p class="eyebrow">ADMIN / ATTEMPT DETAILS</p><h1>Attempt #{{ attempt.attempt_id }}</h1><p>{{ attempt.user.get_full_name|default:attempt.user.username }} · {{ attempt.test.test_name|default:attempt.domain.domain_name }}</p></div>
+<div class="stats-grid compact-stats">
+<article class="stat-card"><span>Status</span><strong class="stat-word">{{ attempt.attempt_status }}</strong></article>
+<article class="stat-card"><span>Score</span><strong>{% if attempt.attempt_status == "Completed" %}{{ attempt.score_percentage }}%{% else %}—{% endif %}</strong></article>
+<article class="stat-card"><span>Correct / Wrong</span><strong>{{ attempt.correct_answers }} / {{ attempt.wrong_answers }}</strong></article>
+<article class="stat-card"><span>Total questions</span><strong>{{ attempt.total_questions }}</strong></article>
+</div>
+<h2 class="subheading">Question-wise responses</h2>
+{% for response in responses %}
+<article class="review-card">
+<div class="review-top"><span>Question {{ forloop.counter }} · {{ response.difficulty_level_snapshot }} · {{ response.marks_snapshot }} mark(s)</span>
+{% if response.is_correct %}<span class="status-pill status-active">Correct</span>{% elif response.is_correct == False %}<span class="status-pill status-inactive">Incorrect</span>{% else %}<span class="status-pill status-pending">Not answered</span>{% endif %}</div>
+<h3>{{ response.question_text_snapshot }}</h3>
+<ul class="answer-list">
+<li class="{% if response.selected_option == 'A' %}selected-answer{% endif %} {% if response.correct_option_snapshot == 'A' %}correct-answer{% endif %}">A. {{ response.option_a_snapshot }}</li>
+<li class="{% if response.selected_option == 'B' %}selected-answer{% endif %} {% if response.correct_option_snapshot == 'B' %}correct-answer{% endif %}">B. {{ response.option_b_snapshot }}</li>
+<li class="{% if response.selected_option == 'C' %}selected-answer{% endif %} {% if response.correct_option_snapshot == 'C' %}correct-answer{% endif %}">C. {{ response.option_c_snapshot }}</li>
+<li class="{% if response.selected_option == 'D' %}selected-answer{% endif %} {% if response.correct_option_snapshot == 'D' %}correct-answer{% endif %}">D. {{ response.option_d_snapshot }}</li>
+</ul>
+<p class="review-meta">Student answer: <strong>{{ response.selected_option|default:"Not answered" }}</strong> · Correct answer: <strong>{{ response.correct_option_snapshot }}</strong></p>
+{% if response.explanation_snapshot %}<p class="explanation"><strong>Explanation:</strong> {{ response.explanation_snapshot }}</p>{% endif %}
+</article>
+{% empty %}<p class="empty-panel">No response records are available for this attempt.</p>{% endfor %}
+<a class="back-link" href="{% url 'attempt_list' %}">← Back to assessment history</a>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Choose a Skill | SkillBridge{% endblock %}
+{% block content %}
+<section class="student-welcome"><p class="eyebrow">YOUR LEARNING SPACE</p><h1>Welcome, {{ request.user.first_name|default:request.user.username }}!</h1><p>Choose a skill domain to explore the assessments available to you.</p></section>
+<section class="domain-card-grid">
+{% for domain in domains %}
+<a class="domain-card" href="{% url 'domain_tests' domain.domain_id %}">
+<span class="domain-card-number">{{ forloop.counter|stringformat:"02d" }}</span>
+<h2>{{ domain.domain_name }}</h2><p>{{ domain.description|default:"Explore assessments for this skill." }}</p>
+<span class="domain-card-footer">{{ domain.available_test_count }} available test(s) <span>→</span></span>
+</a>
+{% empty %}
+<div class="empty-panel"><h3>No assessments are available yet.</h3><p>Please check back later or contact your administrator.</p></div>
+{% endfor %}
+</section>
+{% endblock %}

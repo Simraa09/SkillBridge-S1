@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Assessment Result | SkillBridge{% endblock %}
+{% block content %}
+<section class="result-summary">
+<div class="result-check">✓</div><p class="eyebrow">ASSESSMENT COMPLETED</p><h1>Your results are ready</h1>
+<p class="result-subtitle">{{ attempt.test.test_name|default:attempt.domain.domain_name }} · Submitted {{ attempt.submitted_at|date:"d M Y, H:i" }}</p>
+<div class="score-display"><span>Your score</span><strong>{{ attempt.score_percentage }}%</strong><small>{{ attempt.score_obtained }} marks obtained</small></div>
+<div class="result-metrics"><div><strong>{{ attempt.total_questions }}</strong><span>Total questions</span></div><div><strong class="success-text">{{ attempt.correct_answers }}</strong><span>Correct</span></div><div><strong class="danger-text">{{ attempt.wrong_answers }}</strong><span>Incorrect</span></div></div>
+<a class="button" href="{% url 'skill_selection' %}">Back to My Skills</a>
+</section>
+<section class="section-block">
+<div class="section-heading"><div><h2>Question-wise review</h2><p>Compare your answers with the correct answers.</p></div></div>
+{% for response in responses %}
+<article class="review-card">
+<div class="review-top"><span>Question {{ forloop.counter }} · {{ response.difficulty_level_snapshot }}</span>{% if response.is_correct %}<span class="status-pill status-active">Correct</span>{% else %}<span class="status-pill status-inactive">Incorrect</span>{% endif %}</div>
+<h3>{{ response.question_text_snapshot }}</h3>
+<ul class="answer-list">
+<li class="{% if response.selected_option == 'A' %}selected-answer{% endif %} {% if response.correct_option_snapshot == 'A' %}correct-answer{% endif %}">A. {{ response.option_a_snapshot }}</li>
+<li class="{% if response.selected_option == 'B' %}selected-answer{% endif %} {% if response.correct_option_snapshot == 'B' %}correct-answer{% endif %}">B. {{ response.option_b_snapshot }}</li>
+<li class="{% if response.selected_option == 'C' %}selected-answer{% endif %} {% if response.correct_option_snapshot == 'C' %}correct-answer{% endif %}">C. {{ response.option_c_snapshot }}</li>
+<li class="{% if response.selected_option == 'D' %}selected-answer{% endif %} {% if response.correct_option_snapshot == 'D' %}correct-answer{% endif %}">D. {{ response.option_d_snapshot }}</li>
+</ul>
+<p class="review-meta">Your answer: <strong>{{ response.selected_option }}</strong> · Correct answer: <strong>{{ response.correct_option_snapshot }}</strong></p>
+{% if response.explanation_snapshot %}<p class="explanation"><strong>Explanation:</strong> {{ response.explanation_snapshot }}</p>{% endif %}
+</article>
+{% endfor %}
+</section>
+{% endblock %}

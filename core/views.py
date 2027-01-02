@@ -56,6 +56,20 @@ def skill_selection(request):
     return render(request, 'core/skill_selection.html', {'domains': domains})
 
 @student_required
+def my_attempts(request):
+    attempts = AssessmentAttempt.objects.filter(
+        user=request.user
+    ).select_related(
+        'domain', 'test'
+    ).order_by('-started_at')
+
+    return render(
+        request,
+        'core/my_attempts.html',
+        {'attempts': attempts}
+    )
+
+@student_required
 def domain_tests(request, domain_id):
     domain = get_object_or_404(Domain, domain_id=domain_id, is_active=True)
     tests = domain.tests.filter(is_active=True, is_visible=True).order_by('test_name')

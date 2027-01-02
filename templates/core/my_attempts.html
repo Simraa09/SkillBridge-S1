@@ -1,0 +1,104 @@
+ 
+{% extends 'base.html' %}
+
+{% block title %}My Attempts | SkillBridge{% endblock %}
+
+{% block content %}
+
+<section class="page-intro">
+    <p class="eyebrow">YOUR LEARNING SPACE / HISTORY</p>
+    <h1>My Assessment Attempts</h1>
+    <p>View your previous assessment attempts and results.</p>
+</section>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Attempt</th>
+                <th>Assessment</th>
+                <th>Skill Domain</th>
+                <th>Date</th>
+                <th>Total Questions</th>
+                <th>Correct</th>
+                <th>Incorrect</th>
+                <th>Score</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for attempt in attempts %}
+            <tr>
+                <td>#{{ attempt.attempt_id }}</td>
+
+                <td>
+                    {{ attempt.test.test_name|default:"Assessment" }}
+                </td>
+
+                <td>{{ attempt.domain.domain_name }}</td>
+
+                <td>
+                    {{ attempt.submitted_at|default:attempt.started_at|date:"d M Y, H:i" }}
+                </td>
+
+                <td>{{ attempt.total_questions }}</td>
+
+                <td>
+                    {% if attempt.attempt_status == "Completed" %}
+                        <span class="success-text">
+                            {{ attempt.correct_answers }}
+                        </span>
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+
+                <td>
+                    {% if attempt.attempt_status == "Completed" %}
+                        <span class="danger-text">
+                            {{ attempt.wrong_answers }}
+                        </span>
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+
+                <td>
+                    {% if attempt.attempt_status == "Completed" %}
+                        {{ attempt.score_percentage|default:"0" }}%
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+
+                <td>
+                    {% if attempt.attempt_status == "Completed" %}
+                        <span class="status-pill status-active">
+                            Completed
+                        </span>
+                    {% else %}
+                        <span class="status-pill status-pending">
+                            In Progress
+                        </span>
+                    {% endif %}
+                </td>
+            </tr>
+
+            {% empty %}
+            <tr>
+                <td colspan="9" class="empty-cell">
+                    You haven't attempted any assessments yet.
+                    Start a test to see your attempts here!
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<a href="{% url 'skill_selection' %}" class="back-link">
+    ← Back to My Skills
+</a>
+
+{% endblock %}

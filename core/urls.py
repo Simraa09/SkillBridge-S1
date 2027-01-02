@@ -5,6 +5,7 @@ urlpatterns = [
     # Student
     path('skills/', views.skill_selection, name='skill_selection'),
     path('skills/<int:domain_id>/tests/', views.domain_tests, name='domain_tests'),
+    path('my-attempts/', views.my_attempts, name='my_attempts'),
 
     # Admin dashboard
     path('admin-dashboard/', views.admin_dashboard, name='admin_dashboard'),
